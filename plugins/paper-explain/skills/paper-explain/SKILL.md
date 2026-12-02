@@ -69,12 +69,25 @@ they are in up to date), or switches accounts, do step 0 alone and report what m
 
 **Where the figures live.** A version of the artifact holds at most 511 files, and the
 library has far more, nearly all of them figures. So the artifact holds the pages as
-files and keeps their figures in its asset store (5000 files, 1 GiB). Each copy publishes
-`figures.js`, its map from a figure's path in the library to the asset that stores it,
-and `library.js` points each page's `<img>` and `<video>` at that asset (`/_blob/<id>`).
-The pages stay the repo's, byte for byte. `figures.js` belongs to one copy, because asset
-ids differ between accounts: it lives in the artifact and the scratchpad, never in the
-repo.
+files and keeps their figures in its asset store, which takes 5000 files and 1 GiB. No
+PDF is ever stored there. The store's file count fills first, so a page's stills go up
+as one file, a pack (`<name>.figs.json`: each still as a WebP data: URI, about two
+thirds of the bytes), and its videos one by one: about 4 stored files and 2 MB a page,
+where one file per figure took 16 files and 2.6 MB. One artifact then holds about 500
+papers. Each copy publishes `figures.js`, its map from a figure's path in the library
+to the asset or the pack that stores it, and `library.js` points each page's `<img>`
+and `<video>` at the stored copy. The pages and the figures in the repo stay as they
+are: a pack is only one copy's rendition. `figures.js` belongs to one copy, because
+asset ids differ between accounts: it lives in the artifact and the scratchpad, never
+in the repo. Never delete an asset: another session's map may still name it.
+
+**The artifact tools.** The steps name the Artifact tool's actions (`list`, `read`,
+`publish`) and the ArtifactData tool's. A session that has the `claude-artifacts` tools
+instead uses `list_artifacts`; `read_artifact`, `list_files` and `read_file` (with
+`paths`, which saves the files); `publish_files` with `slug` and `base_version` in place
+of `url`, each file as an `as`/`path` pair, and `remove` for the entries the steps pass
+as `null`; `upload_asset` for a `publish` with `asset: true`; `declare_capabilities` for
+`capabilities`; and `db_list`, `db_get` and `db_write` for the database.
 
 1. **Find the artifact**: `list` your artifacts (`limit: 200`) and take the one whose
    title is exactly the profile's artifact title. Only your own count; one shared from
@@ -82,7 +95,7 @@ repo.
    a read, a publish or a database call says the copy is shared from another
    organization, it is not this account's either. If there is none, create this
    account's copy, which is how a new account gets the library: run `build_index.py`
-   (step 6), stage `index.html` and `library.js` (item 6.1) and publish
+   (step 6), copy `index.html` and `library.js` into `<scratchpad>/lib` and publish
    `<scratchpad>/lib/index.html` without `url`, with `root: <scratchpad>/lib`,
    `files: {"library.js": "library.js"}`, `capabilities: {"db": {}, "assets": {}}`,
    `icon: "book"` and a one-sentence description. The sync below then fills it.
@@ -122,21 +135,26 @@ repo.
    `library.js` as `upload`. Its lines are what item 6 sends.
 6. **Publish**, when the plan has an `upload` or `asset` line or the listing still holds
    figure files (`<Project>/artifact/<page>/…`):
-   1. Stage the files to send in `<scratchpad>/lib`, with their paths in the library
+   1. Stage what the plan sends in `<scratchpad>/lib`, with its paths in the library
       (Artifact sources must sit under the working directory or the scratchpad), and
       start a new `<scratchpad>/uploads.txt`:
-      `rm -rf <scratchpad>/lib <scratchpad>/uploads.txt && mkdir -p <scratchpad>/lib && cd <root> && cp --parents index.html library.js $(awk '$1=="asset"||$1=="upload"&&$2!="library.js"{print $2}' <scratchpad>/plan.txt) <scratchpad>/lib/`
+      `rm -f <scratchpad>/uploads.txt && uv run SKILL_DIR/scripts/stage_plan.py <root> <scratchpad>/plan.txt <scratchpad>/lib > <scratchpad>/stage.txt`.
+      It copies `index.html`, `library.js`, the `upload` pages and the `asset` videos,
+      and packs each page's `asset` stills into one file beside the page,
+      `<Project>/artifact/<name>.figs.json`. Each `send <file>` line of `stage.txt` is a
+      file to upload.
    2. The asset store must be on before the first upload. If the `read` did not show
       `assets` among the copy's capabilities, publish `<scratchpad>/lib/index.html` to
       it (`url`, `root: <scratchpad>/lib`) with `capabilities: {"db": {}, "assets": {}}`.
-   3. Upload every `asset` figure: `publish` with `url`, `asset: true` and `file_paths`,
-      25 staged files (`<scratchpad>/lib/<path>`) per call. After each call, append the
-      result's lines, as they are, to `<scratchpad>/uploads.txt`.
-   4. Map them: `python3 SKILL_DIR/scripts/figures_map.py <root> <scratchpad>/listing.txt --uploads <scratchpad>/uploads.txt --figures <scratchpad>/figures.js --out <scratchpad>/figures.js`.
-      Upload again each file it names on a `bad` line (a copying slip) or a `missing`
-      line (an upload that failed or was left out), append those results, and run it
-      again until it names none. Its `remove` lines are the copy's old figure files, now
-      stored as assets.
+   3. Upload every `send` file as an asset: `publish` with `url`, `asset: true` and
+      `file_paths`, 25 files per call (`upload_asset`: 10, each under its own file
+      name). After each call, append the result, as it is, to `<scratchpad>/uploads.txt`.
+   4. Map them: `python3 SKILL_DIR/scripts/figures_map.py <root> <scratchpad>/listing.txt --stage <scratchpad>/lib --uploads <scratchpad>/uploads.txt --figures <scratchpad>/figures.js --out <scratchpad>/figures.js`.
+      A `bad` line is an upload that failed its checks (a copying slip), and a `missing`
+      line a figure that no upload covers. Upload again the file of each `missing`
+      figure (a video itself; a still's file is its page's pack), append those results,
+      and run it again until it names none. Its `remove` lines are the copy's old figure
+      files, now stored as assets.
    5. Publish to `url`: `file_path: <scratchpad>/lib/index.html`,
       `root: <scratchpad>/lib`, `capabilities: {"db": {}, "assets": {}}`, and `files` in
       the map form, which alone can pass `null`: `"library.js": "library.js"`,
@@ -462,7 +480,8 @@ title" (Zhaoning Paper Pile; `build_index.py` puts it in the home page's `<title
 the pages as files and the figures in its asset store (step 0, "Where the figures live").
 Step 0 has found or created this account's copy and read it. Publish the new page the
 way step 0 publishes: `list` the files again into `<scratchpad>/listing.txt`, run the
-plan again (the page shows as `upload`, its figures as `asset`), and do step 0's item 6.
+plan again (the page shows as `upload`, its figures as `asset`), and do step 0's item 6,
+which packs the stills.
 A redo that drops a figure needs nothing more: the figure leaves `figures.js`, and its
 asset stays unused.
 

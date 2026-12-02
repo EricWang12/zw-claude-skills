@@ -6,13 +6,14 @@ a page made here reaches the repo but sometimes not the artifact. This script sa
 by page, which way each one goes so that each side ends up with what the other has.
 
 The artifact holds the pages as files and their figures in its asset store: a version
-holds at most 511 files, the store 5000. The copy's figures.js maps each stored figure to
-its asset, {"<path in the library>": {"id": <asset id>, "sha": <sha256 prefix>}}, and
-library.js points each page's figures at their stored copies through it.
+holds at most 511 files, the store 5000 files and 1 GiB. The copy's figures.js maps each
+stored figure to its asset, {"<path in the library>": {"id": <its own asset's id>, or
+"pack": <the id of the pack that holds it>, "sha": <sha256 prefix>}}, and library.js points
+each page's figures at their stored copies through it (stage_plan.py makes the packs).
 
-LISTING is the artifact's file listing as the Artifact tool prints it (scope "files"), or
-plain "path sha" lines. FIGURES is the copy's figures.js, read from the artifact; leave
-it out when the artifact has none.
+LISTING is the artifact's file listing: the Artifact tool's lines (scope "files"), the
+JSON that list_files returns, or plain "path sha" lines. FIGURES is the copy's
+figures.js, read from the artifact; leave it out when the artifact has none.
 
 Prints one line per move, then a summary:
   download <path>   only in the artifact, or newer there: read it and every listed file
@@ -43,7 +44,12 @@ FIGURE = re.compile(r"^[^/]+/artifact/[^/]+/.+")  # a file in a page's folder
 
 
 def listing(text):
-    """{path: sha256 prefix} from the listing's lines (or plain "path sha" lines)."""
+    """{path: sha256 prefix} from the listing: list_files' JSON, the Artifact tool's lines
+    or plain "path sha" lines."""
+    try:
+        return {f["path"]: f.get("sha256", "") for f in json.loads(text)["files"]}
+    except (ValueError, KeyError, TypeError):
+        pass
     files = {}
     for line in text.splitlines():
         m = re.search(r'"([^"]+)".*?sha256\s+([0-9a-f]+)', line) or \

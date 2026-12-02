@@ -15,10 +15,12 @@
    stay hidden, and everything else works as before.
 
    Figures: a version of the artifact holds at most 511 files, so each account's copy keeps
-   the papers' figures in its asset store and publishes figures.js, which maps a figure's
-   path in the library to its asset. A page's <img> and <video> keep their src relative to
-   the page, as in the repo; in the artifact each mapped one is pointed at its stored copy,
-   /_blob/<id>. Without figures.js (the repo, a saved copy) figures load from beside the page.
+   the papers' figures in its asset store (5000 files, 1 GiB) and publishes figures.js, which
+   maps a figure's path in the library to where it is stored: its own asset (id), or a pack
+   (pack), one JSON asset that holds a page's stills as data: URIs. A page's <img> and
+   <video> keep their src relative to the page, as in the repo; in the artifact each mapped
+   one is pointed at its stored copy. Without figures.js (the repo, a saved copy) figures
+   load from beside the page.
 
    The home page's tabs (全部, 最近一周, 星标) only hide cards: every paper stays in its own
    folder. 最近一周 shows the papers filed in the last 7 days, by the date in the page's name. */
@@ -50,11 +52,16 @@
     const map = document.createElement("script");
     map.src = "../../figures.js";
     map.onload = () => {
-      const root = new URL("../../", location.href).pathname, stored = window.FIGURES || {};
+      const root = new URL("../../", location.href).pathname, stored = window.FIGURES || {}, packs = {};
       for (const el of document.querySelectorAll("img[src], video[src]")) {
         const u = new URL(el.getAttribute("src"), location.href);
-        const f = u.pathname.startsWith(root) && stored[decodeURIComponent(u.pathname.slice(root.length))];
-        if (f) el.src = "/_blob/" + f.id;
+        const path = u.pathname.startsWith(root) && decodeURIComponent(u.pathname.slice(root.length));
+        const f = stored[path];
+        if (!f) continue;
+        if (f.id) { el.src = "/_blob/" + f.id; continue; }
+        packs[f.pack] ||= fetch("/_blob/" + f.pack).then(r => r.json());  // one download per pack
+        packs[f.pack].then(p => { if (p[path]) el.src = p[path]; })
+          .catch(e => console.warn("figures not loaded:", e && e.message));
       }
     };
     document.head.append(map);

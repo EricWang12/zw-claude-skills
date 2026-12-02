@@ -15,9 +15,13 @@ runs the switch.
 Stars: every card and every folder header has a star button. The stars and their tab
 stay hidden until library.js reaches the artifact's database.
 
-index.html is written without <!doctype>/<head>/<body> because the Artifact tool
-wraps the main page in its own skeleton. Colors and fonts come from the
-tokens block of the paper template, so both pages always match.
+index.html is written inside the skeleton that the Artifact tool wraps a main page
+in, so it is a whole document for a tool that does not wrap (publish_files); the
+Artifact tool nests it in its own skeleton, which renders the same. Colors and fonts
+come from the tokens block of the paper template, so both pages always match.
+
+Every page must load library.js, which shows its figures from the artifact's asset store:
+a page made without that line (some made in a chat) gets it before </body>.
 
 Agent context: every page, and the home page, carries a <script type="application/json"
 id="agent-context"> block that readers never see: the paper's links, where the page
@@ -44,6 +48,13 @@ ASSETS = Path(__file__).resolve().parent.parent / "assets"
 TEMPLATE = ASSETS / "paper-template.html"
 FONTS = TEMPLATE.read_text().split('<link rel="stylesheet" href="')[1].split('"')[0]
 TOKENS = re.search(r"/\* tokens:start \*/(.*?)/\* tokens:end \*/", TEMPLATE.read_text(), re.S).group(1)
+# The skeleton the Artifact tool wraps a main page in, so the home page is a whole document.
+SKELETON = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,'
+            'initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;'
+            'padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
+            'html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;'
+            'font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}'
+            'img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n')
 STAR = ('<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.85 5.9 6.5.85-4.75 4.5 '
         '1.2 6.45L12 17.4l-5.8 3.1 1.2-6.45-4.75-4.5 6.5-.85z"/></svg>')
 
@@ -190,12 +201,16 @@ def page_context(root, page, src, repo):
 
 
 def put_context(page, src, data):
-    """Writes the agent-context block before </head>, replacing an older one; the file is
-    rewritten only when the block changed. Returns the page's text."""
+    """Writes the agent-context block before </head>, replacing an older one, and the
+    library.js line before </body> when the page has none; the file is rewritten only
+    when something changed. Returns the page's text."""
     body = json.dumps(data, ensure_ascii=False, indent=1).replace("</", "<\\/")
     block = f'<script type="application/json" id="agent-context">{body}</script>'
     bare = CONTEXT.sub("", src)
-    new = bare.replace("</head>", block + "\n</head>", 1) if "</head>" in bare else block + "\n" + bare
+    new = bare.replace("</head>", block + "\n</head>", 1) if "</head>" in bare else block + "\n" + bare.lstrip("\n")
+    if "../../library.js" not in new and "</body>" in new:
+        head, _, tail = new.rpartition("</body>")
+        new = head + '<script src="../../library.js"></script>\n</body>' + tail
     if new != src:
         page.write_text(new)
     return new
@@ -283,7 +298,7 @@ def main():
 <footer><div class="frame">由 <code>build_index.py</code> 按文件夹自动生成。</div></footer>
 <script src="library.js"></script>
 """
-    (root / "index.html").write_text(page)
+    (root / "index.html").write_text(SKELETON + page + "\n</body></html>\n")
     shutil.copyfile(ASSETS / "library.js", root / "library.js")
     print(f"index.html and library.js written: {total} pages")
 
