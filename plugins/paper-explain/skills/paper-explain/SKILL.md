@@ -370,9 +370,31 @@ template wins. Two things in the template look wrong but are deliberate:
   are served without the artifact skeleton.
 - It reads `class='ex'` inside quoted chart labels correctly.
 
-- **Language**: follow the profile.
+- **Language**: follow the profile. Terms of art stay English, written as they are (policy,
+  optical flow, Code as Policies): never a Chinese rendering with the English in parentheses.
 - **Concise.** Bullets of one line, no paragraphs. Get coverage from the levels, not from
   longer text.
+- **The TL;DR** tells the reader within seconds what the paper made, in plain words. A row
+  that stacks terms of art fails, however correct. Five rows, telegraphic grammar welcome:
+  - 一句话: what it made and how, in one plain sentence. It is also the `description`.
+  - 流程: input → how it is made → what comes out → how it runs, as 3–5 `<code>` chips
+    joined by →, each with its key value. For a tool, how a user runs the release; for a
+    benchmark, what it is built from → how → what it holds → how models score.
+  - Problem: where today's approaches break, each with its concrete symptom.
+  - Idea: why this fixes it, in one line, then the running example as a → b → c.
+  - Result: the headline numbers, each against what it beats, then the cost.
+  Everything else waits for the sections below. PixelCodePolicy (2026-12-06):
+  - 一句话: 不训神经网络，让 GPT 看 50 段示范，写一个普通 Python 程序直接控制机器人。
+  - 流程: `50 段示范 + 一份通用 prompt` → `GPT 离线写代码，拿没用来拟合的示范自查（3.8 h）`
+    → `policy.py：176–1119 行 OpenCV + 拟合，无神经网络` → `上机：CPU 每次调用 <19 ms`
+  - Problem: 大网络 policy（π0.5）慢、看不懂；示范只有几十段时，学不会精细动作（细针插孔）
+    和"记住看不见的东西"（球被杯子盖住后在哪只下面）。Code as Policies 让 LLM 调用现成
+    接口写代码，又做不好精细接触。
+  - Idea: 程序只测动作要用的几个量，照着示范算出整段动作，要记的东西写成变量。例：按颜色
+    找三个红杯 → optical flow 跟踪 → 记住盖住球的那只 → 等人手离开就掀它。
+  - Result: 15 个真机任务平均 84.7%，用同样示范微调的 π0.5 是 41.7%（藏球 17/20 vs 2/20）；
+    RoboTwin 2.0 全部 50 个任务 78.24% vs 70.66%。代价：每个任务要几十段示范，加几小时
+    GPT 时间。
 - **The problem section** opens with the example in the amber box. Then a flowchart
   with one lane per baseline family, starting from the example's input and ending at the
   `:::gap` node where it breaks, with the symptom and its number. Under it go a note on
@@ -430,7 +452,7 @@ template wins. Two things in the template look wrong but are deliberate:
   inferences as inferences.
 - **For you**: at most 3 bullets, drawn from the profile's "Our work" column.
 - **Meta tags.** Fill these:
-  - `description`: the one-line TL;DR;
+  - `description`: the TL;DR's 一句话 row, as it stands;
   - `paper:title`, `paper:source` and `paper:venue`;
   - `paper:pdf`: the versioned PDF link, which other machines use to download the PDF;
   - `paper:date`: the day the paper first went public, as YYYY-MM-DD: the arXiv v1 date
@@ -560,7 +582,7 @@ Keep the terminal message short, in the profile's language:
   `https://claude.ai/artifact/<id>#2026-10-15-DexAgent`), which opens this paper directly;
 - where the PDF and the page live;
 - the project chosen and why;
-- the three TL;DR lines.
+- the TL;DR.
 
 Then ask what the user would change.
 

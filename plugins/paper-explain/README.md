@@ -91,7 +91,7 @@ Both hosts load the same `skills/paper-explain/SKILL.md`.
 
 - The PDF and its explainer page in the library, committed and pushed
 - A link that opens the page directly: the library artifact's link plus `#<name>`
-- The project it was filed under and why, plus three TL;DR lines
+- The project it was filed under and why, plus the TL;DR
 - A session that already holds the paper, ready for your questions. Changes to the page
   that come out of your questions and feedback wait on a list and go out together: an
   hour after your last message, or as soon as you say "update the page"

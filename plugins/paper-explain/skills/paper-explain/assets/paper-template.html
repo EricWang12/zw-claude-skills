@@ -12,7 +12,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>{{ShortName}}</title>
-<meta name="description" content="{{一句话 TL;DR，显示在 library 首页，60 字左右}}">
+<meta name="description" content="{{TL;DR 的「一句话」那一行，原样复制；显示在 library 首页}}">
 <meta name="paper:title" content="{{Full paper title}}">
 <meta name="paper:source" content="{{Canonical link, e.g. https://arxiv.org/abs/2609.35318}}">
 <meta name="paper:venue" content="{{Venue and year, e.g. arXiv 2026 or CoRL 2026}}">
@@ -226,9 +226,11 @@ footer { border-top: 1px solid var(--rule); padding-block: 1.5rem 3rem; font-siz
 <section id="tldr" class="tldr">
   <p class="eyebrow">TL;DR</p>
   <dl>
-    <div><dt>Problem</dt><dd>{{一句话}}</dd></div>
-    <div><dt>Idea</dt><dd>{{一句话}}</dd></div>
-    <div><dt>Result</dt><dd>{{一句话，带最关键的数字}}</dd></div>
+    <div><dt>一句话</dt><dd>{{白话：它做出了什么、怎么做出来的。这句也是 description}}</dd></div>
+    <div><dt>流程</dt><dd><code>{{输入，带值}}</code> → <code>{{怎么做出来，带值}}</code> → <code>{{做出来的东西，带值}}</code> → <code>{{怎么用 / 上机，带值}}</code></dd></div>
+    <div><dt>Problem</dt><dd>{{现有做法各卡在哪：白话，每个带具体症状}}</dd></div>
+    <div><dt>Idea</dt><dd>{{为什么能解决：机制一句，再用 running example 走一遍：a → b → c}}</dd></div>
+    <div><dt>Result</dt><dd>{{关键数字，各自跟谁比；最后写代价}}</dd></div>
   </dl>
 </section>
 
