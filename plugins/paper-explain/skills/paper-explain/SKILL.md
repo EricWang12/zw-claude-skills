@@ -383,6 +383,10 @@ template wins. Two things in the template look wrong but are deliberate:
   - Problem: where today's approaches break, each with its concrete symptom.
   - Idea: why this fixes it, in one line, then the running example as a → b → c.
   - Result: the headline numbers, each against what it beats, then the cost.
+  For a benchmark, Idea is what its tasks measure that earlier ones miss, and Result is how
+  models score on it. For a survey or topic page, 一句话 is what the field does, 流程 the
+  pipeline its works share, Idea the main split between them, Result the numbers that
+  compare them.
   Everything else waits for the sections below. PixelCodePolicy (2026-12-06):
   - 一句话: 不训神经网络，让 GPT 看 50 段示范，写一个普通 Python 程序直接控制机器人。
   - 流程: `50 段示范 + 一份通用 prompt` → `GPT 离线写代码，拿没用来拟合的示范自查（3.8 h）`
@@ -393,7 +397,7 @@ template wins. Two things in the template look wrong but are deliberate:
   - Idea: 程序只测动作要用的几个量，照着示范算出整段动作，要记的东西写成变量。例：按颜色
     找三个红杯 → optical flow 跟踪 → 记住盖住球的那只 → 等人手离开就掀它。
   - Result: 15 个真机任务平均 84.7%，用同样示范微调的 π0.5 是 41.7%（藏球 17/20 vs 2/20）；
-    RoboTwin 2.0 全部 50 个任务 78.24% vs 70.66%。代价：每个任务要几十段示范，加几小时
+    RoboTwin 2.0 全部 50 个任务 78.24% vs co-trained π0.5 70.66%。代价：每个任务要几十段示范，加几小时
     GPT 时间。
 - **The problem section** opens with the example in the amber box. Then a flowchart
   with one lane per baseline family, starting from the example's input and ending at the
