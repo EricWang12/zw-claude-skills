@@ -1,0 +1,4 @@
+interface:
+  display_name: "Debate"
+  short_description: "Debate ideas with three agents in tmux"
+  default_prompt: "Use $debate to have Codex, Claude and Gemini challenge this idea and cross-check the evidence in tmux."
