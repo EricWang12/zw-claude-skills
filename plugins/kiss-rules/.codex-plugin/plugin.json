@@ -1,7 +1,7 @@
 {
   "name": "kiss-rules",
-  "description": "KISS rules, injected into every session: keep code simple and stupid, never commit unless asked, no authorship trailers in commit messages, and artifacts visual, not verbose.",
-  "version": "0.2.0",
+  "description": "Keep code simple, omit authorship credits from commit messages, make webpages and artifacts visual and concise, and always use subagents for parallel work.",
+  "version": "0.3.0",
   "author": {
     "name": "EricWang12"
   },
@@ -9,6 +9,6 @@
   "hooks": "./hooks/hooks.json",
   "interface": {
     "displayName": "KISS Rules",
-    "shortDescription": "Simple code and commit rules"
+    "shortDescription": "Simple code, visual pages and parallel subagents"
   }
 }
