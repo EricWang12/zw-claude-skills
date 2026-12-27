@@ -15,7 +15,7 @@
     {
       "name": "kiss-rules",
       "source": "./plugins/kiss-rules",
-      "description": "Keep code simple, omit authorship credits from commit messages, make webpages and artifacts visual and concise, and always use subagents for parallel work."
+      "description": "Write elegant code with Hydra YAML configuration, omit commit credits, explain visually from the top down, and always use subagents for parallel work."
     },
     {
       "name": "user-sleep",

@@ -2,9 +2,9 @@
 
 | Scope | Rule |
 | --- | --- |
-| Code | Choose the simplest solution that solves the current problem. |
+| Code | Keep it elegant. Use Hydra YAML to compose defaults and override settings by component. |
 | Commit messages | Summarize the change. Omit authorship credits. |
-| Webpages, explanation pages and artifacts | Show as much as possible visually. Keep only essential text. |
+| Explanations, webpages and artifacts | Show the big picture first. Expand each branch visually with minimal text. |
 | Parallel work | Always use subagents for independent tasks. Verify and combine their results. |
 
 Edit [rules/RULES.md](rules/RULES.md) to change the instructions. Keep the
