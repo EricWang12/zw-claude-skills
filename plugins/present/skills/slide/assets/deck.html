@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>模板样例</title>
+<!-- REPLACE: two to four plain sentences: what the page is, what a person does in it, how it looks, other names for it. -->
+<meta name="claude:search" content="A slide-style page with made-up sample data, showing every part that a before/after presentation can use: a comparison to wipe, timelines, a step row, a stepper, a 3D point cloud and result strips.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+/* One meaning per colour on the whole page: --bad is wrong or before, --ok is right or after. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10171d);--ink:light-dark(#14202b,#eaf0f4);--soft:light-dark(#54636f,#a3b2bd);--line:light-dark(#d3dbe1,#33424e);--bad:light-dark(#d93a1f,#ff7a5c);--ok:light-dark(#0d4a75,#8ccbf7);--deep:#0b3350}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+section{min-height:100vh;min-height:100svh;scroll-snap-align:start;display:grid;align-content:center;gap:22px;padding:40px max(5vw,16px,50% - 620px) 84px}
+section>*{width:100%}
+.deep{background:var(--deep);color:#fff;--ink:#fff;--soft:#b9d2e3;--line:#3a6484;--bad:#ff8a6e;--ok:#9ad4ff;--bg:#0b3350}
+h1,h2{margin:0;font-weight:900;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+h1 span,h2 span{display:inline-block} /* Chinese titles break between these, never inside a phrase */
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(28px,3.6vw,42px)}h3{margin:0;font-size:19px;font-weight:700}
+p{margin:0;max-width:44em}.soft{color:var(--soft);font-size:15px}b.bad{color:var(--bad)}b.ok{color:var(--ok)}
+canvas,svg{display:block;width:100%}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--bad);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.stack{display:grid;gap:12px;align-content:start}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px 40px}
+.nums{display:flex;flex-wrap:wrap;gap:14px 44px}.nums div{display:grid;align-content:start}.nums strong{font-size:34px;line-height:1.15;font-weight:900;font-variant-numeric:tabular-nums}
+.film{margin:0}.film .box{position:relative}.film canvas{border-radius:6px;background:#111;touch-action:pan-y}
+.film video{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+.film .tag{position:absolute;top:10px;padding:3px 10px;border-radius:5px;font-weight:700;font-size:15px;color:#fff;pointer-events:none}
+.film .l{left:10px;background:#c4331a}.film .r{right:10px;background:#0d4a75}
+.film .row{margin-top:10px}.film output{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+#hero .film{max-width:min(1240px,max(560px,calc((100svh - 300px)/.375)))}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;list-style:none;padding:0;margin-block:0}
+.steps a{color:inherit;text-decoration:none;display:grid;gap:10px;align-content:start}.steps canvas{border-radius:6px;background:#111}
+.steps li{position:relative}.steps li+li::before{content:"";position:absolute;left:-15px;top:22%;border:9px solid transparent;border-left-color:var(--bad);z-index:1}
+.range{position:relative;height:clamp(40px,8vh,64px);background:color-mix(in srgb,var(--bad) 26%,transparent)}.range i{position:absolute;inset-block:0;background:var(--ok)}
+.gates{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.gates button{padding:6px 2px;display:grid;align-content:center;min-height:60px;line-height:1.3}.gates small{font-size:14px;opacity:.8}
+.rec{display:grid;grid-template:'n s t'/6.4em 1fr 7.5em;gap:6px 16px;align-items:center}.rec>strong{grid-area:t;font-size:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.strips{grid-area:s;display:grid;grid-template-columns:2.4em 1fr;gap:3px 6px;align-items:center;font-size:14px;color:var(--soft)}
+.strip{display:flex;height:22px;gap:1px}.strip i{flex:1;background:var(--ok);opacity:.32}.strip i.x{background:var(--bad);opacity:1}.strip i.n{background:var(--line)}
+.cloud{touch-action:pan-y;cursor:grab;border-radius:6px}
+nav{position:fixed;z-index:9;right:16px;bottom:16px;display:flex;align-items:center;gap:2px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:3px}
+nav button{border:0;width:44px;padding:0;font-size:22px}nav span{min-width:3.4em;text-align:center;font-variant-numeric:tabular-nums;font-size:15px}
+@media(max-width:760px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li+li::before{display:none}.rec{grid-template:'n t' 's s'/1fr auto}.strip{gap:.5px}section{padding-top:28px}.nums{gap:12px 28px}.nums strong{font-size:28px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<!-- 1. The result, shown. The title says it with a number. -->
+<section class="deep" id="hero">
+  <h1><span>标记曾经偏了 12 厘米，</span><span>现在贴住了</span></h1>
+  <figure class="film"></figure>
+  <p class="soft">样例数据：圆环是程序算出的位置，白点是真的位置。</p>
+</section>
+
+<!-- 2. Why it was wrong: one cause, one or two pictures of it. -->
+<section id="why">
+  <h2><span>为什么会偏：</span><span>大部分时间看不到它</span></h2>
+  <div class="two">
+    <div class="stack"><h3>什么时候看得到</h3><div class="range"></div><div class="row soft" style="justify-content:space-between"><span>0 秒</span><span>60 秒</span></div>
+      <p class="soft"><b class="ok">蓝色</b>是看得到，<b class="bad">红色</b>是看不到。</p></div>
+    <div class="stack"><h3>看不到以后，越猜越偏</h3><svg id="drift" role="img" aria-label="看不到以后，误差随时间增长"></svg></div>
+  </div>
+</section>
+
+<!-- 3. How it works: three to five steps, each with its own small picture, linked to its detail page. -->
+<section id="steps">
+  <h2><span>办法：</span><span>四步</span></h2>
+  <ol class="steps">
+    <li><a href="#passes"><canvas></canvas><h3>1 看</h3><p class="soft">拍一张。</p></a></li>
+    <li><a href="#passes"><canvas></canvas><h3>2 比</h3><p class="soft">和地图对。</p></a></li>
+    <li><a href="#passes"><canvas></canvas><h3>3 改</h3><p class="soft">挪一点。</p></a></li>
+    <li><a href="#map"><canvas></canvas><h3>4 再来</h3><p class="soft">一轮比一轮严。</p></a></li>
+  </ol>
+</section>
+
+<!-- 4. One detail per page. A stepper when something improves in rounds. -->
+<section id="passes">
+  <h2><span>第一轮修掉大部分，</span><span>后面收紧</span></h2>
+  <div class="two">
+    <canvas id="arrows" role="img" aria-label="地图认为点在哪里，和实际看到的位置"></canvas>
+    <div class="stack" style="align-content:center"><div class="gates"></div>
+      <div class="nums"><div><strong id="off"></strong><span class="soft">位置差（中位数）</span></div></div>
+      <p class="soft"><b style="color:#e0a400">黄点</b>是实际看到的位置，<b class="bad">红线</b>指向地图认为它在的位置。线越短越准。</p></div>
+  </div>
+</section>
+
+<!-- 5. A 3D view only when the thing itself is spatial. -->
+<section class="deep" id="map">
+  <h2><span>放在房间里看</span></h2>
+  <canvas class="cloud" role="img" aria-label="房间的三维点和走过的路"></canvas>
+  <div class="row"><label class="row" style="flex:1 1 220px">时间<input type="range" min="0" value="0" style="flex:1;accent-color:#9ad4ff;height:44px"></label><output style="min-width:12em;font-variant-numeric:tabular-nums"></output></div>
+  <p class="soft">拖动可以转。</p>
+</section>
+
+<!-- 6. The whole record, not only the best clip. -->
+<section id="result">
+  <h2><span>三段录制，</span><span>出错的时间几乎没了</span></h2>
+  <div class="stack" id="res"></div>
+  <p class="soft">一格是一秒。<b class="bad">红色</b>是差了 15 像素以上。</p>
+</section>
+
+<!-- 7. Always last: what is still wrong, shown as openly as the result. -->
+<section id="left">
+  <h2><span>还没修好的</span></h2>
+  <figure class="film"></figure>
+  <div class="two"><div><h3>第 40–42 秒仍偏 3 厘米</h3><p class="soft">这几秒画面里能对上的点太少。</p></div><div><h3>处理变慢</h3><p class="soft">每段多花约 5 分钟。</p></div></div>
+</section>
+
+<nav aria-label="翻页"><button aria-label="上一页">‹</button><span></span><button aria-label="下一页">›</button></nav>
+
+<script>
+{
+const one=(s,e=document)=>e.querySelector(s),all=(s,e=document)=>[...e.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const image=src=>new Promise((r,no)=>{const i=new Image();i.onload=()=>r(i);i.onerror=no;i.src=src});
+// Size a canvas to its box. ratio = height / width.
+const fit=(c,ratio)=>{const d=Math.min(devicePixelRatio||1,2),w=c.clientWidth;c.width=Math.round(w*d);c.height=Math.round(w*ratio*d);c.style.height=w*ratio+'px';return c.getContext('2d')};
+const shown=new Map(),watch=new IntersectionObserver(es=>es.forEach(e=>shown.get(e.target)?.(e.isIntersecting)),{threshold:.35});
+const onSee=(el,f)=>{shown.set(el,f);watch.observe(el)};
+const onSize=(el,f)=>{let w=0;const o=new ResizeObserver(()=>{if(el.clientWidth!==w){w=el.clientWidth;f()}});o.observe(el)};
+
+// ── pages: buttons, arrow keys, page number ──
+{const pages=all('section'),[prev,next]=all('nav button'),label=one('nav span');let at=0;
+const say=()=>label.textContent=`${at+1} / ${pages.length}`,go=n=>{at=Math.max(0,Math.min(pages.length-1,n));pages[at].scrollIntoView();say()};
+prev.onclick=()=>go(at-1);next.onclick=()=>go(at+1);say();
+addEventListener('keydown',e=>{if(e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey)return;const s={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];if(s){e.preventDefault();go(at+s)}});
+addEventListener('scroll',()=>{const n=pages.findIndex(p=>p.getBoundingClientRect().bottom>innerHeight*.4);if(n>=0&&n!==at){at=n;say()}},{passive:true})}
+
+// ── film(figure, {still, src, left, right, say}): before | after ──
+// still (image or canvas) and src (mp4, H.264, no sound) hold both halves side by side in ONE picture, so the two always
+// show the same moment. say(seconds, or null for the still) gives the live number. Wide: side by side. Phone: a wipe.
+const film=(f,{still,src,left='以前',right='现在',say})=>{
+  f.insertAdjacentHTML('beforeend','<div class="box"><canvas role="img"></canvas><span class="tag l"></span><span class="tag r"></span></div><div class="row"><button>播放</button><button></button><output></output></div>');
+  const box=one('.box',f),c=one('canvas',f),[play,sw]=all('.row button',f),out=one('output',f);one('.l',f).textContent=left;one('.r',f).textContent=right;c.setAttribute('aria-label',`${left}和${right}的同一个画面`);
+  const v=Object.assign(document.createElement('video'),{muted:true,loop:true,playsInline:true,preload:'none'});box.append(v);play.hidden=!src;
+  let g,side=f.clientWidth>=560,chosen=false,split=.5,on=false,user=false;const h=still.height/still.width; // of both halves together
+  const draw=()=>{const live=v.readyState>1&&(v.currentTime>0||!v.paused),s=live?v:still,w=s.videoWidth||s.width,t=s.videoHeight||s.height,W=c.width,H=c.height;
+    if(side)g.drawImage(s,0,0,w,t,0,0,W,H),g.fillStyle='#fff',g.fillRect(W/2-W/600,0,W/300,H);
+    else{const q=w/2,x=split;g.drawImage(s,0,0,q*x,t,0,0,W*x,H);g.drawImage(s,q+q*x,0,q*(1-x),t,W*x,0,W*(1-x),H);g.fillStyle='#fff';g.fillRect(W*x-W/300,0,W/150,H);g.beginPath();g.arc(W*x,H/2,W/36,0,7);g.fill()}
+    out.textContent=say?say(live?v.currentTime:null):''};
+  const size=()=>{const narrow=f.clientWidth<560;if(!chosen)side=!narrow;box.style.maxWidth=side||narrow?'':`max(480px,calc((100svh - 300px)/${2*h}))`;g=fit(c,side?h:2*h);sw.textContent=side?'换成滑动对比':'换成并排';c.style.cursor=side?'':'ew-resize';draw()};
+  onSize(f,size);sw.onclick=()=>{side=!side;chosen=true;size()};
+  const loop=()=>{if(!on)return;draw();v.requestVideoFrameCallback?v.requestVideoFrameCallback(loop):requestAnimationFrame(loop)};
+  const start=()=>{if(!v.src)v.src=src;v.play().then(()=>{on=true;play.textContent='暂停';loop()}).catch(()=>{})},stop=()=>{v.pause();on=false;play.textContent='播放'};
+  if(src){play.onclick=()=>{user=true;on?stop():start()};onSee(box,s=>{if(!s)stop();else if(!calm&&!user)start()})}
+  const drag=e=>{if(side||(e.type==='pointermove'&&!e.buttons))return;const b=c.getBoundingClientRect();split=Math.max(.02,Math.min(.98,(e.clientX-b.left)/b.width));draw()};c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag(e)};c.onpointermove=drag};
+
+// ── range(el, flags): when something was so, over time ──
+const range=(el,v)=>{let h='';for(let i=0,j;i<v.length;i=j){for(j=i;j<v.length&&v[j]===v[i];)j++;if(v[i])h+=`<i style="left:${100*i/v.length}%;width:max(1.5px,${100*(j-i)/v.length}%)"></i>`}el.innerHTML=h};
+
+// ── line(svg, points, {x, y, unit, marks}): one curve; x and y list the ticks, marks are [x, y, words] ──
+const line=(s,pts,{x,y,unit,marks=[],height=330})=>onSize(s,()=>{const W=s.clientWidth,H=height,X=v=>38+v/x.at(-1)*(W-62),Y=v=>H-34-v/y.at(-1)*(H-62);s.setAttribute('height',H);
+  const t=(a,b,w,o='')=>`<text x="${a}" y="${b}" fill="var(--soft)" font-size="14" ${o}>${w}</text>`;
+  s.innerHTML=y.map(v=>`<line x1="38" x2="${W-20}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`+t(30,Y(v)+5,v,'text-anchor="end"')).join('')+t(38,16,unit[1])+x.map(v=>t(X(v),H-10,v+unit[0],'text-anchor="middle"')).join('')
+    +`<path d="M${pts.map(([a,b])=>X(a)+','+Y(b)).join('L')}" fill="none" stroke="var(--bad)" stroke-width="4" stroke-linejoin="round"/>`
+    +marks.map(([a,b,w])=>{const end=X(a)+160>W;return`<circle cx="${X(a)}" cy="${Y(b)}" r="6" fill="var(--bad)"/><text x="${X(a)+(end?-14:14)}" y="${Y(b)+(end?-6:20)}" fill="var(--ink)" font-weight="700" font-size="16" ${end?'text-anchor="end"':''}>${w}</text>`}).join('')});
+
+// ── arrows(canvas, picture, seen, put): where a point was seen, and where the program puts it (picture pixels) ──
+const arrows=(c,I,seen,put)=>{const g=fit(c,I.height/I.width),k=c.width/I.width;g.drawImage(I,0,0,c.width,c.height);g.strokeStyle='#ff3b1f';g.lineWidth=Math.max(1.4,c.width/300);g.beginPath();seen.forEach(([x,y],i)=>{g.moveTo(x*k,y*k);g.lineTo(put[i][0]*k,put[i][1]*k)});g.stroke();g.fillStyle='#ffd23f';seen.forEach(([x,y])=>{g.beginPath();g.arc(x*k,y*k,Math.max(1.8,c.width/200),0,7);g.fill()})};
+
+// ── stepper(el, names, show): names are [title, small line]; show(i, from, t) draws the way from step `from` to i, t from 0 to 1 ──
+const stepper=(el,names,show)=>{let now=0,id=0;el.innerHTML=names.map(([a,b])=>`<button>${a}<small>${b}</small></button>`).join('');const bs=all('button',el);
+  const to=n=>{const from=now,me=++id,t0=performance.now();now=n;bs.forEach((b,i)=>b.setAttribute('aria-pressed',i===n));const run=t=>{if(me!==id)return;const k=calm?1:Math.max(0,Math.min(1,(t-t0)/700));show(n,from,k*(2-k));if(k<1)requestAnimationFrame(run)};requestAnimationFrame(run)};
+  bs.forEach((b,i)=>b.onclick=()=>to(i));to(0)};
+
+// ── strips(el, rows, bad): one cell per second (null = not checked); rows are {name, before, after} ──
+const strips=(el,rows,bad)=>el.innerHTML=rows.map(({name,before,after})=>{const cells=v=>`<div class="strip">${v.map(e=>`<i class="${e==null?'n':e>bad?'x':''}"></i>`).join('')}</div>`,n=v=>v.filter(e=>e>bad).length;
+  return`<div class="rec"><h3>${name}</h3><div class="strips"><span>以前</span>${cells(before)}<span>现在</span>${cells(after)}</div><strong><span style="color:var(--bad)">${n(before)}</span> → <span style="color:var(--ok)">${n(after)}</span><small class="soft"> / ${before.length}</small></strong></div>`}).join('');
+
+// ── cloud(canvas, {points, paths, labels, slider, out, say}): coloured points [x, y, z, 0xRRGGBB], z up, and paths {color, xyz} over them ──
+const cloud=(c,{points,paths=[],labels={},slider,out,say=()=>'',zoom=1.5,bg='#0b3350'})=>{
+  const rgb=h=>0xff000000|(h&255)<<16|(h>>8&255)<<8|h>>16&255,P=points.map(p=>[p[0],p[1],p[2],rgb(p[3])]),back=rgb(parseInt(bg.slice(1),16)),mid=[0,1,2].map(i=>{const v=points.map(p=>p[i]).sort((a,b)=>a-b);return v[v.length>>1]});
+  const far=points.map(p=>Math.hypot(p[0]-mid[0],p[1]-mid[1],p[2]-mid[2])).sort((a,b)=>a-b)[points.length*.9|0],n=paths[0]?.xyz.length||1;let yaw=-.6,pitch=.5,k=0,vis=false,held=false,last=0,grab=null;
+  const paint=()=>{const W=c.width,H=c.height,g=c.getContext('2d'),d=W/c.clientWidth,im=g.createImageData(W,H),px=new Uint32Array(im.data.buffer),Z=new Float32Array(W*H).fill(1e9),s=Math.max(1,Math.round(W/700));px.fill(back);
+    const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),f=Math.min(W,H*1.5)*zoom;
+    const at=([x,y,z])=>{x-=mid[0];y-=mid[1];z-=mid[2];const a=cy*x+sy*y,b=-sy*x+cy*y,q=a*cp-z*sp+3*far;return[W/2-f*b/q,H*.52-f*(a*sp+z*cp)/q,q]};
+    for(const p of P){const [u,v,q]=at(p);if(q<far*.3)continue;for(let y=v|0;y<=(v|0)+s;y++)for(let x=u|0;x<=(u|0)+s;x++)if(x>=0&&y>=0&&x<W&&y<H&&q<Z[y*W+x]){Z[y*W+x]=q;px[y*W+x]=p[3]}}
+    g.putImageData(im,0,0);const trace=(xyz,a,b,w,o)=>{g.globalAlpha=o;g.lineWidth=w*d;g.beginPath();for(let i=a;i<=b;i++){const [u,v]=at(xyz[i]);i===a?g.moveTo(u,v):g.lineTo(u,v)}g.stroke();g.globalAlpha=1};
+    for(const {color,xyz} of paths){g.strokeStyle=color;trace(xyz,0,n-1,1.2,.4);trace(xyz,Math.max(0,k-18),k,3,1);const [u,v]=at(xyz[k]);g.fillStyle=color;g.beginPath();g.arc(u,v,8*d,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2*d;g.stroke()}
+    g.font=`700 ${15*d}px "Noto Sans SC",sans-serif`;g.textAlign='center';for(const [t,q] of Object.entries(labels)){const [u,v]=at(q),w=g.measureText(t).width+14*d;g.fillStyle='#0b3350d0';g.fillRect(u-w/2,v-13*d,w,26*d);g.fillStyle='#fff';g.fillText(t,u,v+5*d)}
+    if(slider)slider.value=k;if(out)out.textContent=say(k)};
+  onSize(c,()=>{fit(c,c.clientWidth<620?.95:Math.max(.25,Math.min(.42,(innerHeight-340)/c.clientWidth)));paint()});
+  const spin=t=>{if(!vis)return;if(t-last>66&&!held){last=t;k=(k+1)%n;yaw=-.6+.3*Math.sin(t/6000);paint()}requestAnimationFrame(spin)};onSee(c,s=>{const was=vis;vis=s&&!calm;if(vis&&!was)requestAnimationFrame(spin)});
+  if(slider){slider.max=n-1;slider.oninput=()=>{held=true;k=+slider.value;paint()}}
+  c.onpointerdown=e=>{held=true;grab=[e.clientX,e.clientY,yaw,pitch];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!grab||!e.buttons)return;yaw=grab[2]-(e.clientX-grab[0])/200;pitch=Math.max(.05,Math.min(1.5,grab[3]+(e.clientY-grab[1])/200));paint()};c.onpointerup=()=>grab=null};
+
+// ── REPLACE from here: made-up data. On a real page, load data.json, points.csv and pictures beside the page. ──
+(async()=>{
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,W=960,H=720;
+  const scene=(g,x0,ring)=>{g.save();g.translate(x0,0);g.beginPath();g.rect(0,0,W,H);g.clip();g.fillStyle='#24323d';g.fillRect(0,0,W,H);g.fillStyle='#6d5640';g.beginPath();g.moveTo(90,H);g.lineTo(250,250);g.lineTo(710,250);g.lineTo(870,H);g.fill();
+    g.fillStyle='#fff';g.beginPath();g.arc(560,440,26,0,7);g.fill();if(ring!=null){g.strokeStyle='#ff6fb0';g.lineWidth=12;g.beginPath();g.arc(560+ring,440-ring*.4,48,0,7);g.stroke()}g.restore()};
+  const halves=(a,b)=>{const c=Object.assign(document.createElement('canvas'),{width:2*W,height:H}),g=c.getContext('2d');scene(g,0,a);scene(g,W,b);return c};
+  const [hero,left]=all('.film');film(hero,{still:halves(210,3),say:()=>'两次相差 12 cm'});film(left,{still:halves(20,58),left:'以前，约偏 1 cm',right:'现在，偏 3 cm'});
+  range(one('.range'),Array.from({length:240},(_,i)=>Math.sin(i/11)+Math.sin(i/29)>.9));
+  line(one('#drift'),[[0,0],[.5,1],[1,3],[1.5,6],[2,9.5],[3,17]],{x:[1,2,3],y:[0,5,10,15,20],unit:[' 秒','厘米'],marks:[[1,3,'1 秒，3 厘米'],[3,17,'3 秒，17 厘米']]});
+  const I=Object.assign(document.createElement('canvas'),{width:W,height:H});scene(I.getContext('2d'),0);
+  const seen=Array.from({length:40},()=>[120+rnd()*720,140+rnd()*500]),dir=seen.map(()=>[60+rnd()*40,20-rnd()*50]),size=[1,.24,.1,.05],put=(a,b,t)=>{const s=size[a]+(size[b]-size[a])*t;return seen.map(([x,y],i)=>[x+dir[i][0]*s,y+dir[i][1]*s])};
+  let now=put(0,0,1);onSize(one('#arrows'),()=>arrows(one('#arrows'),I,seen,now));
+  stepper(one('.gates'),[['起点',' '],['第 1 轮','150 px'],['第 2 轮','50 px'],['第 3 轮','8 px']],(n,from,t)=>{now=put(from,n,t);arrows(one('#arrows'),I,seen,now);one('#off').textContent=(83*size[n]).toFixed(0)+' px'});
+  all('.steps canvas').forEach((c,i)=>onSize(c,()=>arrows(c,I,i?seen:[],put(Math.max(0,i-1),Math.max(0,i-1),1))));
+  const wall=(n,f,col)=>Array.from({length:n},()=>[...f(rnd(),rnd()),col+(rnd()*40|0)*0x10101]);
+  const path=r=>Array.from({length:120},(_,i)=>[1400+r*Math.cos(i/19),r*Math.sin(i/19),420+90*Math.sin(i/9)]);
+  cloud(one('.cloud'),{points:[...wall(5000,(a,b)=>[2400,3000*a-1500,1600*b],0x6f8796),...wall(5000,(a,b)=>[900+1000*a,1400*b-700,250],0x8a6a48),...wall(5000,(a,b)=>[2400*a,3000*b-1500,0],0x46525c)],paths:[{color:'#4db8ff',xyz:path(260)},{color:'#ff6fb0',xyz:path(420)}],labels:{'墙':[2400,0,1300]},slider:one('#map input'),out:one('#map output'),say:k=>`第 ${(k/4).toFixed(0)} 秒`});
+  const row=(name,p,q)=>({name,before:Array.from({length:60},(_,i)=>i%23===22?null:rnd()<p?40:4),after:Array.from({length:60},(_,i)=>i%23===22?null:rnd()<q?20:3)});
+  strips(one('#res'),[row('第一段',.7,.02),row('第二段',.45,.03),row('第三段',.6,0)],15);
+})();
+}
+</script>
+</body>
+</html>

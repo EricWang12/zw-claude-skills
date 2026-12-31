@@ -12,6 +12,7 @@ and rules from `plugins/`.
 | [**reproduce**](plugins/reproduce/README.md) | Paste a GitHub repo or project page: it clones, builds a short-named env, picks the biggest model that fits the *free* GPU memory, runs ≥3 verified demos, and publishes a flow artifact where the real examples ride through the flowchart |
 | [**paper-explain**](plugins/paper-explain/README.md) | Paste a paper link: it files the PDF into your project library, crops the authors' figures, and writes a visual explainer — the problem shown on one running example, then big picture → stages → details — published as a page of one shared artifact, with the library synced to its GitHub repo |
 | [**transcribe-meeting**](plugins/transcribe-meeting/README.md) | Give it a recording path: it transcribes on your GPU in the original language (code-switching kept), reviews loops and missed quiet speech, and writes a summary where every point opens its source passage and plays that clip at its original HH:MM:SS — all local |
+| [**present**](plugins/present/README.md) | Turns finished work into a page. `present:slide`: a result or method that reads like slides, with before/after clips. `present:form`: a page people fill in, answers collected. `present:trace`: one run, following `rua-trace` |
 | [**Debate**](plugins/debate/skills/debate/SKILL.md) | In tmux, select `$debate` in Codex or `/debate` in Claude Code. Codex, Claude Fable 5.2 and Gemini Neon research a question independently and challenge each other's evidence. |
 | [**color-groups**](plugins/color-groups/README.md) | `claude-groups`, a terminal panel in place of the agent view: your background sessions with Completed grouped by `/color`, each color renamable to a project name with a short note; Enter opens a session and ← in it comes back to the panel. A script, not a plugin: link it as `cgs` (its README) |
 
@@ -27,6 +28,7 @@ and rules from `plugins/`.
 /plugin install reproduce@zw-claude-skills
 /plugin install paper-explain@zw-claude-skills
 /plugin install transcribe-meeting@zw-claude-skills
+/plugin install present@zw-claude-skills
 /plugin install debate@zw-claude-skills
 ```
 
@@ -45,6 +47,7 @@ codex plugin add user-sleep@zw-claude-skills
 codex plugin add reproduce@zw-claude-skills
 codex plugin add paper-explain@zw-claude-skills
 codex plugin add transcribe-meeting@zw-claude-skills
+codex plugin add present@zw-claude-skills
 codex plugin add debate@zw-claude-skills
 ```
 
@@ -59,7 +62,7 @@ desktop app's Plugins Directory and install from there. Use a current Codex clie
 plugin support; `codex plugin --help` lists the commands your version provides.
 
 Ask naturally to use a workflow, or select `codeflow`, `vscode-breakpoints`, `user-sleep`,
-`reproduce`, `paper-explain`, `transcribe-meeting` or `debate` from Codex's skills picker. `kiss-rules` is a session hook, so it does not
+`reproduce`, `paper-explain`, `transcribe-meeting`, `slide`, `form`, `trace` or `debate` from Codex's skills picker. `kiss-rules` is a session hook, so it does not
 add a skill. In the Codex CLI, open `/hooks` to review and trust its hook before relying
 on the rules; installation alone does not trust hooks. It requires Bash and Python 3.
 
@@ -133,6 +136,13 @@ plugins/
     .codex-plugin/plugin.json
     README.md
     skills/transcribe-meeting/       recording path -> local GPU transcript, review, source-linked summary with playback
+  present/
+    .claude-plugin/plugin.json
+    .codex-plugin/plugin.json
+    README.md
+    skills/slide/                    result or method -> slide-style page, template and screenshot check
+    skills/form/                     questions -> page that collects answers
+    skills/trace/                    leads to rua-trace
   debate/
     .claude-plugin/plugin.json
     .codex-plugin/plugin.json

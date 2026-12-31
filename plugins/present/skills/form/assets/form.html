@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>周五聚餐</title>
+<!-- REPLACE: two to four plain sentences: what the form asks, what a person does with it, how it looks. -->
+<meta name="claude:search" content="A short form with sample questions about a dinner. A person picks answers, writes a note and sends it, and can change it later. The owner also sees a count for each choice and a table of every answer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10171d);--ink:light-dark(#14202b,#eaf0f4);--soft:light-dark(#54636f,#a3b2bd);--line:light-dark(#bcc8d1,#465663);--bad:light-dark(#c4331a,#ff7a5c);--ok:light-dark(#0d4a75,#8ccbf7);--on:light-dark(#fff,#10171d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+header{background:#0b3350;color:#fff}header p{color:#cfe1ee}
+header>*,main>*{width:100%;max-width:760px;margin-inline:auto}header,main{padding:36px max(5vw,16px)}
+h1,h2{margin-block:0;font-weight:900;line-height:1.15;text-wrap:balance}h1{font-size:clamp(32px,5vw,46px)}h2{font-size:28px}h1 span{display:inline-block}
+p{margin-block:0}header p{margin-top:12px}.soft{color:var(--soft);font-size:15px}
+form,#answers{display:grid;gap:30px}fieldset{border:0;padding:0;margin:0}legend,.q>label{display:block;padding:0;margin-bottom:10px;font-weight:700;font-size:19px}
+.picks{display:flex;flex-wrap:wrap;gap:8px}.picks label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.picks label:has(:checked){background:var(--ok);color:var(--on);border-color:var(--ok)}.picks input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+input:not([type=radio],[type=checkbox]),textarea{font:inherit;width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}input[type=number],input[type=date]{max-width:220px}
+button{font:inherit;font-weight:700;min-height:48px;padding:0 28px;border:0;border-radius:8px;background:var(--ok);color:var(--on);cursor:pointer}button:disabled{background:var(--line);color:var(--ink);cursor:default}
+:focus-visible,.picks label:has(:focus-visible){outline:3px solid var(--bad);outline-offset:2px}
+.send{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}.send output{flex:1 1 240px}output.bad{color:var(--bad)}
+main>#answers{max-width:1240px;margin-top:56px;padding-top:36px;border-top:6px solid var(--ink)}#answers[hidden]{display:none}
+.sums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 40px}.sums h3{margin:0 0 8px;font-size:17px}
+.bar{display:grid;grid-template-columns:7em 1fr 2em;gap:10px;align-items:center}.bar i{display:block;height:20px;background:var(--ok)}.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line);min-width:7em}
+</style>
+</head>
+<body>
+<header><h1><span>周五聚餐，</span><span>你来吗</span></h1><p>三个问题，周四中午前填。样例问题。</p></header>
+<main>
+  <form novalidate>
+    <div id="fields" style="display:grid;gap:30px"></div>
+    <div class="send"><button disabled>发送</button><output role="status">正在连接…</output></div>
+    <p class="soft">主人和编辑能看到你的名字和答案，别人看不到。发送后还能改。</p>
+  </form>
+  <section id="answers" hidden><h2></h2><div class="sums"></div><div class="scroll"><table></table></div></section>
+</main>
+<script>
+{
+// REPLACE: the questions. type: one, many, line, text, number, date. need: must be answered.
+// Once people have answered, never reuse or rename an id: their saved answers are kept under it.
+const QUESTIONS=[
+  {id:'come',ask:'你来吗？',type:'one',picks:['来','不来','还不确定'],need:true},
+  {id:'food',ask:'哪些可以？可以多选',type:'many',picks:['火锅','烤肉','素食']},
+  {id:'note',ask:'有什么不能吃的？',type:'text'}];
+
+const one=s=>document.querySelector(s),make=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const form=one('form'),send=one('form button'),say=(words,bad)=>{const o=one('output');o.textContent=words;o.className=bad?'bad':''};
+let answers,me,user,ready=false,busy=false,dirty=false,table=0; // answers: the shared list; me: this viewer's id
+
+for(const q of QUESTIONS){const id='q-'+q.id;
+  one('#fields').append(q.picks?make('fieldset',{id},make('legend',{textContent:q.ask}),make('div',{className:'picks'},...q.picks.map((v,i)=>make('label',{},make('input',{type:q.type==='one'?'radio':'checkbox',name:q.id,value:v,id:id+'-'+i}),v))))
+    :make('div',{className:'q'},make('label',{htmlFor:id,textContent:q.ask}),q.type==='text'?make('textarea',{id,rows:3,name:q.id,maxLength:4000}):make('input',{id,name:q.id,maxLength:300,type:q.type==='line'?'text':q.type})))}
+const boxes=q=>[...form.querySelectorAll(`[name="${q.id}"]`)];
+const read=()=>Object.fromEntries(QUESTIONS.map(q=>{const b=boxes(q),on=b.filter(x=>x.checked).map(x=>x.value);return[q.id,q.type==='many'?on:q.type==='one'?on[0]??'':b[0].value.trim()]}));
+const fill=a=>QUESTIONS.forEach(q=>{const v=a[q.id]??'';boxes(q).forEach(b=>q.picks?b.checked=[].concat(v).includes(b.value):b.value=v)});
+
+form.addEventListener('input',()=>{dirty=true;if(ready&&!busy)say('还没发送')});
+form.addEventListener('submit',async e=>{e.preventDefault();if(!ready||busy)return;const a=read(),left=QUESTIONS.find(q=>q.need&&!a[q.id].length);
+  if(left){say('还差一题：'+left.ask,true);boxes(left)[0].focus();return}
+  busy=send.disabled=true;dirty=false;say('正在发送…');
+  try{await answers.doc(me).set({...a,at:Date.now()});say(dirty?'还没发送':'收到了。想改就改，再发一次。')}
+  catch(err){dirty=true;say(err.code==='invalid_argument'?'你现在只能看。请让主人把你设为 Contributor。':'没发出去，内容还在，请再试一次。',true)}
+  busy=send.disabled=false});
+
+// The rules let the owner and Editors read every answer; anyone else gets only their own back.
+const show=async docs=>{const turn=++table,people=await user.profiles(docs.map(d=>d.id)),rows=docs.map(d=>d.data());if(turn!==table)return;
+  one('#answers').hidden=false;one('#answers h2').textContent=`${docs.length} 人填了`;
+  one('.sums').replaceChildren(...QUESTIONS.filter(q=>q.picks).map(q=>make('div',{},make('h3',{textContent:q.ask}),...q.picks.map(v=>{const n=rows.filter(r=>[].concat(r[q.id]??'').includes(v)).length,i=make('i');i.style.width=100*n/Math.max(1,docs.length)+'%';return make('div',{className:'bar'},make('span',{textContent:v}),make('span',{},i),make('b',{textContent:n}))}))));
+  one('table').replaceChildren(make('thead',{},make('tr',{},...['谁',...QUESTIONS.map(q=>q.ask)].map(t=>make('th',{scope:'col',textContent:t})))),make('tbody',{},...docs.map((d,i)=>make('tr',{},...[people[d.id]?.name||'某人',...QUESTIONS.map(q=>[].concat(rows[i][q.id]??'').join('、'))].map(t=>make('td',{textContent:t}))))))};
+
+const start=async kept=>{
+  if(kept?.a){fill(kept.a);dirty=true}
+  const off=words=>{ready=false;send.disabled=true;say(words,true)};
+  const slow=setTimeout(()=>say('还没连上。可以先填，连上就能发送。',true),10000);
+  const [db,u]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);user=u;me=await u?.id();
+  if(!db||!me){clearTimeout(slow);return off('现在存不了答案。请登录 claude.ai 再打开。')}
+  const all=await u.canEdit();if(await u.can('data.write')===false){clearTimeout(slow);return off('你现在只能看。请让主人把你设为 Contributor。')}
+  answers=db.collection('answers');
+  answers.onSnapshot(s=>{const mine=s.docs.find(d=>d.id===me);
+    if(mine&&!dirty&&!busy)fill(mine.data());
+    if(all)show(s.docs);
+    if(!s.metadata.fromCache&&!ready){clearTimeout(slow);ready=true;send.disabled=false;say(dirty?'还没发送':mine?'你填过了，可以改。':'')}
+  },()=>{clearTimeout(slow);off('连接断了。先复制你写的内容，再重新打开。')})};
+// A new version of the page reloads it for everyone: keep what this person has typed and not sent.
+const hot=window.claude?.hot;hot?.snapshot(()=>dirty?{a:read()}:{});hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
